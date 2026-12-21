@@ -7053,11 +7053,11 @@ function calcs.offence(env, actor, activeSkill)
 
 	-- Separate, explicitly hypothetical overlap scenarios. Keep ordinary DPS and Full DPS intact.
 	local effectId = activeSkill.activeEffect.grantedEffect.id
-	if (effectId == "EarthshatterPlayer" or effectId == "SunderPlayer") and output.FissureCount and output.AverageDamage then
+	local statSet = env.mode == "CALCS" and activeSkill.activeEffect.statSetCalcs or activeSkill.activeEffect.statSet
+	if (effectId == "EarthshatterPlayer" or (effectId == "SunderPlayer" and statSet.statSet.label == "Wave")) and output.FissureCount and output.AverageDamage then
 		local branchHits = env.configInput.fissureBranchHits
 		branchHits = branchHits == nil and 1 or m_max(0, branchHits)
 		local hitCount = m_max(1, output.FissureCount * (1 + output.AdditionalFissureBranches * branchHits))
-		local statSet = env.mode == "CALCS" and activeSkill.activeEffect.statSetCalcs or activeSkill.activeEffect.statSet
 		local explosion = statSet.statSet.label == "Explosion"
 		if explosion and output.EarthenPillarLimit then
 			hitCount = m_min(hitCount, output.EarthenPillarLimit)

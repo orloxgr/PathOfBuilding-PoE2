@@ -109,6 +109,8 @@ describe("TestPassiveWording", function()
 		out = setMainSkill("Sunder 20/0  1")
 		assert.are.near(out.AverageDamage, out.SingleTargetDamageMin, 0.001)
 		assert.is_true(out.SingleTargetDamageMax > out.SingleTargetDamageMin)
+		out = setMainSkill("Sunder 20/0  1", nil, { SunderPlayer = 2 })
+		assert.is_nil(out.SingleTargetDamageMax) -- Shockwaves require other enemies to originate from.
 		out = setMainSkill("Mace Strike 20/0  1")
 		assert.is_nil(out.FissureCount)
 		assert.is_nil(out.AdditionalFissureBranches)
