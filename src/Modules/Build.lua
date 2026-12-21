@@ -2650,7 +2650,8 @@ function buildMode:AddStatComparesToTooltip(tooltip, baseOutput, compareOutput, 
 		end
 		local boss = self.configTab.input.enemyIsBoss or "None"
 		tooltip:AddLine(14, "^8Single enemy: "..(boss == "None" and "normal enemy" or boss.." boss").." (Configuration > Enemy Stats).")
-		tooltip:AddLine(14, "^8Min: one hit. Max model: full overlap; ordinary DPS is unchanged.")
+		tooltip:AddLine(14, "^8Min model: one base hit + one additional hit, capped by available expected hits.")
+		tooltip:AddLine(14, s_format("^8Overlap model: %.2f hits (min) to %.2f hits (max); ordinary DPS is unchanged.", compareOutput.SingleTargetMinHits, compareOutput.SingleTargetOverlapHits))
 		tooltip:AddLine(14, s_format("^8Assumes %.2f extra hits per branch; branch multiplicity is not verified.", compareOutput.SingleTargetBranchHits))
 		tooltip:AddLine(14, "^8Expected chances; Explosion is pillar-capped. Requires sufficient detonation rate.")
 	end

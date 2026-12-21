@@ -7062,16 +7062,21 @@ function calcs.offence(env, actor, activeSkill)
 		if explosion and output.EarthenPillarLimit then
 			hitCount = m_min(hitCount, output.EarthenPillarLimit)
 		end
-		output.SingleTargetDamageMin = output.AverageDamage
+		-- The minimum overlap model allows one additional hit, even when many
+		-- fissures are created. Retain the expected count when fewer are available.
+		local minHitCount = m_min(2, hitCount)
+		output.SingleTargetDamageMin = output.AverageDamage * minHitCount
 		output.SingleTargetDamageMax = output.AverageDamage * hitCount
-		output.SingleTargetDPSMin = output.TotalDPS
+		output.SingleTargetDPSMin = output.TotalDPS * minHitCount
 		output.SingleTargetDPSMax = output.TotalDPS * hitCount
+		output.SingleTargetMinHits = minHitCount
 		output.SingleTargetOverlapHits = hitCount
 		output.SingleTargetBranchHits = branchHits
 		if breakdown then
 			local notes = {
 				"One enemy, using the existing Configuration > Enemy Stats and combat conditions.",
-				"Minimum scenario: one hit; additional fissures/branches miss that enemy.",
+				"Minimum overlap model: one base hit plus at most one additional hit on the same enemy.",
+				s_format("Minimum model counts %.2f hits; capped at two and at the available expected hits.", minHitCount),
 				"Maximum scenario: full overlap; a model estimate, not a verified in-game upper bound.",
 				s_format("Assumes %.2f additional hits per extra branch; no recursive branching.", branchHits),
 				"Surpassing chances are expected event counts, not a guaranteed maximum roll.",

@@ -54,6 +54,8 @@ describe("TestPassiveWording", function()
 		build.configTab.input.enemyArmour = 0
 		local base = setMainSkill("Earthshatter 20/0  1")
 		local baseDamage = base.AverageDamage
+		assert.are.equal(1, base.SingleTargetMinHits)
+		assert.are.near(baseDamage, base.SingleTargetDamageMin, 0.001)
 		allocNode(1155) -- Devastation
 		allocNode(35220) -- Ruination
 		allocNode(30118) -- Fissure Duration
@@ -63,7 +65,7 @@ describe("TestPassiveWording", function()
 		assert.are.near(8.8, out.Duration, 0.034)
 		assert.are.near(baseDamage, out.AverageDamage, 0.001)
 		assert.are.near(base.TotalDPS, out.TotalDPS, 0.001)
-		assert.are.near(baseDamage, out.SingleTargetDamageMin, 0.001)
+		assert.are.near(baseDamage * 1.69, out.SingleTargetDamageMin, 0.001)
 		assert.are.near(baseDamage * 1.69, out.SingleTargetDamageMax, 0.001)
 
 		local tooltip = new("Tooltip"):Tooltip()
@@ -77,7 +79,7 @@ describe("TestPassiveWording", function()
 		assert.is_not_nil(text:find("+0.30 Avg. Extra Branches per Fissure", 1, true))
 		assert.is_not_nil(text:find("Fissure Skill Duration", 1, true))
 		assert.is_not_nil(text:find("Single-target Hit DPS (max model)", 1, true))
-		assert.is_not_nil(text:find("Min: one hit", 1, true))
+		assert.is_not_nil(text:find("Min model: one base hit + one additional hit", 1, true))
 		assert.is_not_nil(text:find("branch multiplicity is not verified", 1, true))
 
 		tooltip:Clear()
@@ -100,6 +102,8 @@ describe("TestPassiveWording", function()
 		build.configTab.input.fissureBranchHits = 10
 		out = setMainSkill("Earthshatter 20/0  1", nil, { EarthshatterPlayer = 2 })
 		assert.are.equal(9, out.SingleTargetOverlapHits)
+		assert.are.equal(2, out.SingleTargetMinHits)
+		assert.are.near(out.AverageDamage * 2, out.SingleTargetDamageMin, 0.001)
 		assert.are.near(out.AverageDamage * 9, out.SingleTargetDamageMax, 0.001)
 		local unmitigated = out.SingleTargetDamageMax
 		build.configTab.input.enemyArmour = 10000
@@ -107,8 +111,16 @@ describe("TestPassiveWording", function()
 		assert.is_true(out.SingleTargetDamageMax < unmitigated)
 		assert.are.near(out.AverageDamage * 9, out.SingleTargetDamageMax, 0.001)
 		out = setMainSkill("Sunder 20/0  1")
-		assert.are.near(out.AverageDamage, out.SingleTargetDamageMin, 0.001)
+		assert.are.near(out.AverageDamage * 2, out.SingleTargetDamageMin, 0.001)
 		assert.is_true(out.SingleTargetDamageMax > out.SingleTargetDamageMin)
+		build.configTab.input.fissureBranchHits = 0
+		build.configTab.input.customMods = "4870% Surpassing Chance to create an additional Fissure"
+		out = recalc()
+		assert.are.near(50, out.SingleTargetOverlapHits, 0.0001)
+		assert.are.equal(2, out.SingleTargetMinHits)
+		assert.are.near(out.AverageDamage * 2, out.SingleTargetDamageMin, 0.001)
+		assert.are.near(out.TotalDPS * 2, out.SingleTargetDPSMin, 0.001)
+		assert.are.near(out.AverageDamage * 50, out.SingleTargetDamageMax, 0.001)
 		out = setMainSkill("Sunder 20/0  1", nil, { SunderPlayer = 2 })
 		assert.is_nil(out.SingleTargetDamageMax) -- Shockwaves require other enemies to originate from.
 		out = setMainSkill("Mace Strike 20/0  1")
