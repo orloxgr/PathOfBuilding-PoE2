@@ -241,6 +241,8 @@ local displayStats = {
 	{ stat = "FissureCount", label = "Avg. Primary Fissures", fmt = ".2f", hideStat = true },
 	{ stat = "AdditionalFissureBranches", label = "Avg. Extra Branches per Fissure", fmt = ".2f", hideStat = true },
 	{ stat = "Duration", label = "Fissure Skill Duration", fmt = ".2fs", hideStat = true, condFunc = function(v,o) return o.FissureCount ~= nil end },
+	{ stat = "Duration", label = "Skill Duration", fmt = ".2fs", hideStat = true, condFunc = function(v,o) return o.FissureCount == nil end },
+	{ stat = "IgniteDuration", label = "Ignite Duration", fmt = ".2fs", hideStat = true },
 	{ stat = "EarthenPillarLimit", label = "Earthen Pillar Limit", fmt = "d", hideStat = true },
 	{ stat = "MaimChance", label = "Chance to Maim", fmt = ".1f%%", hideStat = true },
 	{ stat = "HeavyStunOnPrimedChance", label = "Heavy Stun on Primed Enemies", fmt = ".0f%%", hideStat = true },

@@ -6,7 +6,7 @@ Run the executable under `runtime/` to use the development checkout. Its builds 
 
 The Calcs tab shows the average number of primary fissures per creation event and the average number of additional branching events per fissure. Surpassing chance is not capped at 100%. These counts do not assume that every fissure or branch hits the same enemy, so ordinary Hit DPS and Full DPS are not automatically multiplied by allocating Ruination.
 
-Tree node, item and gem comparison tooltips also show changes to these counts and fissure skill duration. The comparison uses the selected main skill: select Earthshatter to see fissure changes, a Warcry to see recovery per Warcry, or a remnant skill to see remnant changes. Stat differences in tree tooltips must be enabled (Ctrl+D toggles them). A change in branches describes coverage and event count; it does not establish additional damage to one enemy.
+Tree node, item and gem comparison tooltips also show changes to these counts and fissure skill duration. The comparison uses the selected main skill: select Earthshatter to see fissure changes or a remnant skill to see remnant changes. Global Warcry recovery also compares while an attack is selected. Stat differences in tree tooltips must be enabled (Ctrl+D toggles them). A change in branches describes coverage and event count; it does not establish additional damage to one enemy.
 
 For Earthshatter, Calcs also shows the Earthen Pillar limit and lifetime. Set **Active Earthen Pillars** in Configuration to calculate the quality bonus to Hit damage. The count used by the bonus is capped at the gem's pillar limit. Pillar count is separate from the number of explosions hitting an enemy.
 
@@ -19,6 +19,11 @@ For Earthshatter, Calcs also shows the Earthen Pillar limit and lifetime. Set **
 - **Tireless:** the expected number of empowered uses includes the chance not to consume an empowerment. For a 25% chance, an empowerment lasts an average of `1 / 0.75` uses.
 - **Daresso's Passion:** the banner's active effect shows its reduced Glory requirement.
 - **Remnant supports:** Calcs shows expected remnants per spawn, pickup-range modifier, lifetime, generation chances and Runic Ward recovered per remnant. Recovery per remnant includes Remnant Potency; the additional-spawn chance does not multiply recovery from an individual pickup.
+- **Verisium Manifestations:** select **Manifest Rune**, then **Verisium Projectile** or **Infernal Legion** as the minion skill. The normal minion engine calculates Life, attack damage, resistances and the life-based Ignite from Infernal Legion. Elemental Army changes the minion's resistances; Eternal Flame changes Ignite duration. Enable **Is the enemy exposed to Fire?** to apply Fire Exposure and Potent Exposure. The limit is a maximum count, not a guarantee of ten active minions; configure the actual count when using Full DPS.
+
+Select secondary effects when comparing supports for them: **Combust** for Infernal Empowerment, **Runic Shockwave** for Concussive Runes, **On Kill** for Herald of Ash, and the active **War Banner** for its duration. Triggers with zero configured successful events per second contribute zero sustained hit and ailment DPS.
+
+Herald of Ash retains the existing **Overkill damage** input in Configuration. Fiery Death retains PoB's existing corpse-life settings and trigger model, which assumes every eligible source hit kills; its resulting DPS depends on that assumption and does not describe an isolated surviving boss.
 
 ## Conditional passives
 
@@ -28,7 +33,7 @@ Chance to Maim is shown separately from the enemy's current state. Enable **Is t
 
 ## Single-target overlap scenarios
 
-Earthshatter and Sunder also expose minimum-scenario and maximum-model Hit Damage and Hit DPS in Calcs and the common node/item/gem comparisons. Both reuse the selected enemy under **Configuration > Enemy Stats** (boss type, level, armour, resistances and combat conditions). There is no separate target selector.
+Earthshatter and Sunder's Wave also expose minimum-scenario and maximum-model Hit Damage and Hit DPS in Calcs and the common node/item/gem comparisons. Sunder's Shockwave requires other enemies to originate from and is excluded from this single-enemy model. Both reuse the selected enemy under **Configuration > Enemy Stats** (boss type, level, armour, resistances and combat conditions). There is no separate target selector.
 
 The minimum scenario counts one hit and assumes the additional fissures/branches miss that enemy. The maximum model assumes full overlap and computes `primary fissures * (1 + extra branching events * model hits per branch)`. It uses expected Surpassing event counts, not a maximum random roll. Explosion is capped at the gem's Earthen Pillar limit. These are separate scenario outputs; they do not alter normal Hit DPS or Full DPS, or multiply ailments.
 
