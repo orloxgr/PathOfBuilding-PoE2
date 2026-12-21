@@ -1844,6 +1844,7 @@ function calcs.defence(env, actor)
 				end
 			end
 		end
+		calcRecoup(output, breakdown, modDB, modDB:Sum("BASE", nil, "PhysicalDamagePreventedLifeRecoup"), "Life", "PhysicalDamagePrevented")
 		-- pseudo recoup (eg %physical damage prevented from hits regenerated)
 		for _, resource in ipairs(recoupTypeList) do
 			if not modDB:Flag(nil, "No"..resource.."Regen") and not modDB:Flag(nil, "CannotGain"..resource) then
@@ -3447,6 +3448,9 @@ function calcs.buildDefenceEstimations(env, actor)
 		for i, recoupType in ipairs(recoupTypeList) do
 			local recoupTime = (modDB:Flag(nil, "4Second"..recoupType.."Recoup") or modDB:Flag(nil, "4SecondRecoup")) and 4 or 8
 			output["Total"..recoupType.."RecoupRecovery"] = (output[recoupType.."Recoup"] or 0) / 100 * totalDamage
+			if recoupType == "Life" then
+				output.TotalLifeRecoupRecovery = output.TotalLifeRecoupRecovery + output.PhysicalDamagePreventedLifeRecoup / 100 * m_max(0, totalPhysicalDamageMitigated)
+			end
 			if (output["Elemental"..recoupType.."Recoup"] or 0) > 0 and totalElementalDamage > 0 then
 				output["Total"..recoupType.."RecoupRecovery"] = output["Total"..recoupType.."RecoupRecovery"] + output["Elemental"..recoupType.."Recoup"] / 100 * totalElementalDamage
 			end
@@ -3493,6 +3497,9 @@ function calcs.buildDefenceEstimations(env, actor)
 						t_insert(breakdown[recoupType.."RecoupRecoveryMax"], s_format("* %.2f ^8(percent of damage recouped)", output[damageType..recoupType.."Recoup"] / 100))
 						multipleTypes = multipleTypes + 1
 					end
+				end
+				if recoupType == "Life" and output.PhysicalDamagePreventedLifeRecoup > 0 then
+					t_insert(breakdown[recoupType.."RecoupRecoveryMax"], s_format("+ %.1f x %.2f ^8(physical damage prevented x recoup fraction)", m_max(0, totalPhysicalDamageMitigated), output.PhysicalDamagePreventedLifeRecoup / 100))
 				end
 				t_insert(breakdown[recoupType.."RecoupRecoveryMax"], s_format("= %d ^8(total damage recoup amount)", output["Total"..recoupType.."RecoupRecovery"]))
 				breakdown[recoupType.."RecoupRecoveryAvg"] = copyTable(breakdown[recoupType.."RecoupRecoveryMax"])

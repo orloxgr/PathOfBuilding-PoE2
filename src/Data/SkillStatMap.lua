@@ -3403,7 +3403,82 @@ return function(mod, flag, skill)
 ["supported_minion_skill_gem_level_+"] = {
 	mod("SupportedGemProperty", "LIST", { keyword = "grants_active_skill", key = "level", value = nil }, 0, 0, { type = "GemTag", gemTag = "Minion" }),
 },
--- Remnant stats
+-- Fissures
+["base_number_of_fissures"] = {
+	mod("FissureCount", "BASE", nil),
+},
+["base_number_of_additional_fissures"] = {
+	mod("AdditionalFissureCount", "BASE", nil),
+},
+["skill_additional_fissure_chance_%"] = {
+	mod("AdditionalFissureChance", "BASE", nil),
+},
+["spike_slam_max_spikes"] = {
+	mod("Multiplier:EarthenPillarLimit", "BASE", nil),
+},
+["earthshatter_damage_+%_final_per_spike"] = {
+	mod("Damage", "MORE", nil, ModFlag.Hit, 0, { type = "Multiplier", var = "EarthshatterPillars", limitVar = "EarthenPillarLimit" }),
+},
+-- Support effects
+["support_fiery_demise_buff_grant_minimum_added_fire_damage"] = {
+	mod("FireMin", "BASE", nil, ModFlag.Attack, 0, { type = "GlobalEffect", effectType = "Buff" }, { type = "Condition", var = "CombustionBuff" }),
+},
+["support_trigger_pummel_on_heavy_stun"] = {
+	flag("HasConcussiveRunes"),
+},
+["support_trigger_empowered_fire_explosion_on_kill"] = {
+	flag("HasInfernalEmpowerment"),
+},
+["support_fiery_demise_buff_grant_maximum_added_fire_damage"] = {
+	mod("FireMax", "BASE", nil, ModFlag.Attack, 0, { type = "GlobalEffect", effectType = "Buff" }, { type = "Condition", var = "CombustionBuff" }),
+},
+["support_fiery_demise_base_buff_duration"] = {
+	skill("combustionBuffDuration", nil),
+	div = 1000,
+},
+["support_rage_attack_damage_+%_final"] = {
+	mod("Damage", "MORE", nil, ModFlag.Attack),
+},
+["support_mobility_damage_+%_final"] = {
+	mod("Damage", "MORE", nil),
+},
+["chance_for_exerted_attacks_to_not_reduce_count_%"] = {
+	mod("EmpowerNotConsumeChance", "BASE", nil),
+},
+["warcry_bypass_cooldown_spending_X_rage_instead_of_endurance_charge"] = {
+	mod("WarcryCooldownBypassRageCost", "BASE", nil),
+},
+-- Glory
+["active_skill_requires_X_glory"] = {
+	mod("GloryRequired", "BASE", nil),
+},
+["support_glory_required_+%_final"] = {
+	mod("GloryRequired", "MORE", nil),
+},
+-- Remnants
+["chance_%_to_create_additional_remnant"] = {
+	mod("AdditionalRemnantChance", "BASE", nil),
+},
+["remnant_pickup_range_+%"] = {
+	mod("RemnantPickupRange", "INC", nil),
+},
+["base_remnant_duration_ms"] = {
+	skill("remnantDuration", nil),
+	div = 1000,
+},
+["ward_remnants_gain_per_globe"] = {
+	mod("WardGainPerRemnant", "BASE", nil),
+},
+["ward_remnants_chance_to_spawn_orb_on_killing_enemy_%"] = {
+	mod("RemnantChanceOnKill", "BASE", nil),
+},
+["ward_remnants_chance_to_spawn_remnant_on_immobilise_%"] = {
+	mod("RemnantChanceOnImmobilise", "BASE", nil),
+},
+["ward_remnants_spawn_remnant_on_immobilise_cooldown_ms"] = {
+	skill("remnantImmobiliseCooldown", nil),
+	div = 1000,
+},
 ["remnants_affect_allies_in_presence_instead"] = {
 	flag("RemnantsAffectAllies"),
 },

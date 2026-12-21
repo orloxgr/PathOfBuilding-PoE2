@@ -2461,6 +2461,10 @@ function calcs.perform(env, skipEHP)
 						local extraEmpowers = modStore:Sum("BASE", nil, "ExtraEmpoweredAttacks") or 0
 						local EmpowerMultiplier = modStore:More(nil, "ExtraEmpoweredAttacks")
 						local totalEmpowers = (baseEmpowers + extraEmpowers) * EmpowerMultiplier
+						local notConsumedChance = m_min(100, modStore:Sum("BASE", nil, "EmpowerNotConsumeChance"))
+						if notConsumedChance > 0 then
+							totalEmpowers = notConsumedChance == 100 and m_huge or totalEmpowers / (1 - notConsumedChance / 100)
+						end
 						env.player.modDB:NewMod("Num"..warcryName.."Empowers", "BASE", totalEmpowers)
 						if not warcryList[buff.name] then
 							env.player.modDB:NewMod("Multiplier:EmpoweringWarcryCount", "BASE", 1, buff.name)
@@ -2470,6 +2474,7 @@ function calcs.perform(env, skipEHP)
 							breakdown[warcryName.."EmpoweringWarcryCount"] = {
 								s_format("(%d / %d) ^8(Power / per = base)", m_min(warcryPower, powerCap), powerPer),
 								s_format("= ((%.2f + %.2f) x %.2f) ^8((base + extra) x more)", baseEmpowers, extraEmpowers, EmpowerMultiplier),
+								s_format("/ (1 - %.2f) ^8(chance not to consume an empowerment)", notConsumedChance / 100),
 								s_format("= %.2f", totalEmpowers),
 							}
 						end

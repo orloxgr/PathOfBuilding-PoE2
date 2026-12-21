@@ -49,6 +49,30 @@ describe("TestPassiveWording", function()
 		resetBuild()
 	end)
 
+	it("calculates Surpassing fissures and branching without assuming overlapping hits", function()
+		equipItem("Weapon 1", "Rarity: Normal\nWooden Club")
+		local base = setMainSkill("Earthshatter 20/0  1")
+		local baseDamage = base.AverageDamage
+		allocNode(1155) -- Devastation
+		allocNode(35220) -- Ruination
+		allocNode(30118) -- Fissure Duration
+		local out = recalc()
+		assert.are.near(1.3, out.FissureCount, 0.0001)
+		assert.are.near(0.3, out.AdditionalFissureBranches, 0.0001)
+		assert.are.near(8.8, out.Duration, 0.034)
+		assert.are.near(baseDamage, out.AverageDamage, 0.001)
+
+		build.configTab.input.customMods = "125% Surpassing Chance to create an additional Fissure\n125% Surpassing Chance for Fissures to Branch an additional time"
+		out = recalc()
+		assert.are.near(2.55, out.FissureCount, 0.0001)
+		assert.are.near(1.55, out.AdditionalFissureBranches, 0.0001)
+		out = setMainSkill("Earthshatter 20/0  1\nUpheaval 1/0  1")
+		assert.are.near(3.55, out.FissureCount, 0.0001)
+		out = setMainSkill("Mace Strike 20/0  1")
+		assert.is_nil(out.FissureCount)
+		assert.is_nil(out.AdditionalFissureBranches)
+	end)
+
 	describe("distance-based close-range passives", function()
 		it("applies In Your Face and small melee nodes only within 2 metres and only to melee hits", function()
 			for _, nodeId in ipairs({ 57379, 8800, 39190 }) do

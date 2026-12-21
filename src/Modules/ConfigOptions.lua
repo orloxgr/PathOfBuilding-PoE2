@@ -695,6 +695,17 @@ Maximum bonuses at 100%. Leave blank or enter 0 for no bonus.]], apply = functio
 	{ var = "conditionEmpowered", type = "check", label = "Is the skill Empowered?", ifCond = "Empowered", tooltip = "Skills can be temporarily Empowered by certain buff skills.", apply = function(val, modList, enemyModList)
 		modList:NewMod("Condition:Empowered", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
 	end },
+	{ var = "conditionCombustionBuff", type = "check", label = "Combustion buff active?", ifCond = "CombustionBuff", tooltip = "Enables Combustion Support's temporary added Fire damage to Attacks after killing an enemy Ignited by the supported skill.", apply = function(val, modList, enemyModList)
+		modList:NewMod("Condition:CombustionBuff", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ var = "conditionBypassWarcryCooldown", type = "check", label = "Spend Rage to bypass cooldown?", ifMod = "WarcryCooldownBypassRageCost", tooltip = "Assumes sufficient Rage is available for every use of a Warcry supported by Enraged Warcry. The natural cooldown is retained when disabled.", apply = function(val, modList, enemyModList)
+		modList:NewMod("BypassWarcryCooldown", "FLAG", true, "Config", { type = "SkillType", skillType = SkillType.Warcry })
+	end },
+	{ var = "concussiveRunesTriggersPerSecond", type = "countAllowZero", label = "Successful Runic Shockwaves per second:", ifMod = "HasConcussiveRunes", tooltip = "Count successful Concussive Runes triggers from Heavy Stunning enemies, after paying the Runic Ward cost. Defaults to zero; source hits are not assumed to Heavy Stun every time.", apply = function() end },
+	{ var = "earthshatterPillars", type = "countAllowZero", label = "Active Earthen Pillars:", ifSkill = "Earthshatter", tooltip = "Existing Earthen Pillars for Earthshatter's quality bonus to Hit damage. Capped at the skill's pillar limit. This does not assume that every pillar's explosion hits the same enemy.", apply = function(val, modList, enemyModList)
+		modList:NewMod("Multiplier:EarthshatterPillars", "BASE", val, "Config")
+	end },
+	{ var = "infernalEmpowermentTriggersPerSecond", type = "countAllowZero", label = "Empowered killing blows per second:", ifMod = "HasInfernalEmpowerment", tooltip = "Count enemies killed by melee attacks Empowered by Infernal Empowerment. Used to calculate Combust DPS. Defaults to zero, since an empowered hit does not necessarily kill an enemy.", apply = function() end },
 	{ var = "multiplierWoCExpiredDuration", type = "count", label = "% Wave of Conviction duration expired:", ifMod = "WaveOfConvictionDurationDotMulti", apply = function(val, modList, enemyModList)
 		modList:NewMod("Multiplier:WoCDurationExpired", "BASE", m_min(val, 100), "Config", { type = "Condition", var = "Effective" })
 	end },
@@ -1752,6 +1763,9 @@ Huge sets the radius to 11.
 	end },
 	{ var = "conditionEnemyMaimed", type = "check", label = "Is the enemy Maimed?", tooltip = "In addition to allowing 'against Maimed Enemies' modifiers to apply,\n Maim applies the following effects.\n -30% Reduced Movement Speed \n -15% Reduced ^x33FF77Evasion", apply = function(val, modList, enemyModList)
 		enemyModList:NewMod("Condition:Maimed", "FLAG", true, "Config", { type = "Condition", var = "Effective" })
+	end },
+	{ var = "conditionEnemyPrimedForStun", type = "check", label = "Is the enemy Primed for Stun?", ifMod = "CrushingBlow", tooltip = "Crushing Blows cause a Heavy Stun when the target is already Primed for Stun. This does not assume the enemy is permanently Heavy Stunned.", apply = function(val, modList, enemyModList)
+		enemyModList:NewMod("Condition:PrimedForStun", "FLAG", true, "Config", { type = "Condition", var = "Effective" })
 	end },
 	{ var = "conditionEnemyHindered", type = "check", label = "Is the enemy Hindered?", ifEnemyCond = "Hindered", apply = function(val, modList, enemyModList)
 		enemyModList:NewMod("Condition:Hindered", "FLAG", true, "Config", { type = "Condition", var = "Effective" })

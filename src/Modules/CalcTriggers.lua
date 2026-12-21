@@ -694,6 +694,7 @@ end
 ---@field triggerOverlapsDuration boolean? Triggered skill keeps hitting for its duration, overlapping with earlier triggers
 ---@field rateMult (fun(env: Env, actor: Actor): number?, string?)? Share of the triggers that use the selected effect
 ---@field fromSupport boolean? Only skills supported by the gem that grants the triggered skill can trigger it
+---@field requireSource boolean? Keep a triggered skill inactive when no eligible source exists
 ---@field allowTriggered boolean? Skills that are themselves triggered can trigger it
 ---@field chanceFromMods boolean? Chance to trigger comes from TriggerChance modifiers, such as ones that need an Ignited enemy
 ---@field sourceRate (fun(env: Env, actor: Actor, sourceData: CachedSkillData): number, string[])? Triggering events per second when they aren't the source's uses or hits, with breakdown lines
@@ -740,6 +741,12 @@ local function defaultTriggerHandler(env, actor, config)
 		end
 	end
 	if not source or not sourceData then
+		if config.requireSource then
+			output.SkillTriggerRate, output.Speed = 0, 0
+			skillData.triggerRate, skillData.triggered = 0, true
+			skill.infoMessage = s_format("No %s Triggering Skill Found", triggerName)
+			return
+		end
 		assumeSelfCast(skill, s_format("No %s Triggering Skill Found", triggerName))
 		return
 	end
@@ -952,6 +959,16 @@ local function isAttack(skill)
 	return skill.skillTypes[SkillType.Attack]
 end
 
+local function successfulRunicShockwaveRate(env, actor, sourceData)
+	local rate = m_max(0, env.configInput.concussiveRunesTriggersPerSecond or 0)
+	return rate, { s_format("%.2f ^8(successful Heavy Stun triggers per second, after Runic Ward costs)", rate) }
+end
+
+local function empoweredKillingBlowRate(env, actor, sourceData)
+	local rate = m_max(0, env.configInput.infernalEmpowermentTriggersPerSecond or 0)
+	return rate, { s_format("%.2f ^8(configured empowered killing blows per second)", rate) }
+end
+
 ---@param skill ActiveSkill
 local function isProjectileAttack(skill)
 	return skill.skillTypes[SkillType.Projectile] and skill.skillTypes[SkillType.Attack]
@@ -1105,6 +1122,8 @@ local configTable = {
 	["UniqueDuskVigilTriggeredBlazingClusterPlayer"] = { sourceCond = isSpell, triggerOnUse = true, allowTriggered = true },
 	["UniqueEarthboundTriggeredSparkPlayer"] = { assumingEveryHitKills = true, chanceFromMods = true, allowTriggered = true },
 	-- Support gems
+	["ConcussiveRunesPlayer"] = { fromSupport = true, sourceCond = isAttack, sourceRate = successfulRunicShockwaveRate, triggerOnUse = true, allowTriggered = true, requireSource = true },
+	["TriggeredInfernalEmpowermentExplosionPlayer"] = { sourceCond = function(skill) return isAttack(skill) and skill.skillTypes[SkillType.Melee] end, sourceRate = empoweredKillingBlowRate, triggerOnUse = true, allowTriggered = true, requireSource = true },
 	["TriggeredManaFlarePlayer"] = { fromSupport = true, sourceCond = isSpell, comparer = critComparer },
 	["TriggeredManaFlareAttackPlayer"] = { fromSupport = true, sourceCond = isAttack, comparer = critComparer },
 	-- Sevira's Devotion. Attack Hits

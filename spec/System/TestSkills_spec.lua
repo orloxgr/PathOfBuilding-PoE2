@@ -2954,6 +2954,64 @@ describe("TestSkills", function()
 		assert.are.equals(2.45, round(build.calcsTab.calcsOutput.InfernalEmpoweredCount, 2))
 	end)
 
+	it("Tireless increases expected empowered uses without changing attacks per use", function()
+		build.itemsTab:CreateDisplayItemFromRaw("Rarity: Normal\nWooden Club")
+		build.itemsTab:AddDisplayItem()
+		build.skillsTab:PasteSocketGroup("Earthshatter 20/0  1")
+		build.skillsTab:PasteSocketGroup("Infernal Cry 20/0  1\nTireless 1/0  1")
+		build.configTab.input.multiplierWarcryPower = 20
+		build.configTab:BuildModList()
+		runCallback("OnFrame")
+		local supported = build.calcsTab.calcsOutput.InfernalEmpoweredCount
+		local group = build.skillsTab.socketGroupList[2]
+		group.gemList[2].enabled = false
+		build.buildFlag = true
+		runCallback("OnFrame")
+		local unsupported = build.calcsTab.calcsOutput.InfernalEmpoweredCount
+		assert.is_true(unsupported > 0)
+		assert.are.near(unsupported / 0.75, supported, 0.0001)
+	end)
+
+	it("remnant supports scale Ward recovery, additional spawns and pickup range independently", function()
+		build.skillsTab:PasteSocketGroup("Remnants of Kalguur 20/0  1\nAbundant Remnants II 1/0  1\nHarmonic Remnants II 1/0  1\nRemnant Potency 1/0  1")
+		runCallback("OnFrame")
+		local out = build.calcsTab.calcsOutput
+		assert.are.near(1.35, out.RemnantsPerSpawn, 0.0001)
+		assert.are.near(1.6, out.RemnantPickupRangeMod, 0.0001)
+		assert.are.equal(8, out.RemnantDuration)
+		assert.is_true(out.WardGainPerRemnant > 0)
+		local supportedWard = out.WardGainPerRemnant
+		build.skillsTab.socketGroupList[1].gemList[4].enabled = false
+		build.buildFlag = true
+		runCallback("OnFrame")
+		out = build.calcsTab.calcsOutput
+		assert.is_true(out.WardGainPerRemnant < supportedWard)
+		assert.are.near(1.35, out.RemnantsPerSpawn, 0.0001)
+		assert.are.near(1.6, out.RemnantPickupRangeMod, 0.0001)
+	end)
+
+	it("Earthshatter quality scales Hit damage with existing pillars up to its limit", function()
+		build.itemsTab:CreateDisplayItemFromRaw("Rarity: Normal\nWooden Club")
+		build.itemsTab:AddDisplayItem()
+		build.skillsTab:PasteSocketGroup("Earthshatter 20/20  1")
+		build.configTab.input.enemyArmour = 0
+		build.configTab.input.customMods = "Adds 1000 to 1000 Physical Damage"
+		build.configTab:BuildModList()
+		runCallback("OnFrame")
+		local baseDamage = build.calcsTab.calcsOutput.AverageDamage
+		build.configTab.input.earthshatterPillars = 9
+		build.configTab:BuildModList()
+		runCallback("OnFrame")
+		local out = build.calcsTab.calcsOutput
+		assert.are.equal(9, out.EarthenPillarLimit)
+		assert.are.near(baseDamage * 1.54, out.AverageDamage, 1) -- damage rolls round to integers
+		local cappedDamage = out.AverageDamage
+		build.configTab.input.earthshatterPillars = 100
+		build.configTab:BuildModList()
+		runCallback("OnFrame")
+		assert.are.near(cappedDamage, build.calcsTab.calcsOutput.AverageDamage, 0.001)
+	end)
+
 	it("Test Combined Ancestral Boosts - Ancestral Empowerment and Fist of War", function()
 		build.itemsTab:CreateDisplayItemFromRaw([[
 			New Item

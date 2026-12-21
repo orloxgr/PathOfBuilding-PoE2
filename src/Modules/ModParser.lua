@@ -2832,6 +2832,17 @@ local specialModList = {
 	["(%d+)%% surpassing chance for shapeshift slam skills you use yourself to cause an aftershock"] = function(num) return { mod("AftershockChance", "BASE", num, { type = "SkillType", skillType = SkillType.Slam }, { type = "SkillType", skillType = SkillType.Shapeshift }) } end,
 	["(%d+)%% surpassing chance for empowered slams to cause an aftershock"] = function(num) return { mod("AftershockChance", "BASE", num, { type = "SkillType", skillType = SkillType.Slam }, { type = "Condition", var = "Empowered" }) } end,
 	["slam skills you use yourself cause an additional aftershock"] = { mod("AftershockChance", "BASE", 100, { type = "SkillType", skillType = SkillType.Slam }) }, -- Hrimnor's Hymn
+	-- Fissures use Surpassing chance: whole hundreds guarantee additional events.
+	["(%d+)%% surpassing chance to create an additional fissure"] = function(num) return { mod("AdditionalFissureChance", "BASE", num) } end,
+	["(%d+)%% surpassing chance for fissures to branch an additional time"] = function(num) return { mod("AdditionalFissureBranchChance", "BASE", num) } end,
+	["skills which create fissures have (%d+)%% increased duration"] = function(num) return { mod("Duration", "INC", num, { type = "SkillType", skillType = SkillType.CreatesFissure }) } end,
+	["attacks have (%d+)%% chance to maim on hit"] = function(num) return { mod("MaimChance", "BASE", num, nil, ModFlag.Attack) } end,
+	["your hits are crushing blows"] = { flag("CrushingBlow") },
+	["recover (%d+)%% of maximum life and mana when you use a warcry"] = function(num) return {
+		mod("LifeRecoverOnWarcry", "BASE", num),
+		mod("ManaRecoverOnWarcry", "BASE", num),
+	} end,
+	["(%d+)%% of physical damage prevented recouped as life"] = function(num) return { mod("PhysicalDamagePreventedLifeRecoup", "BASE", num) } end,
 	-- Leech Related
 	["life leech is instant"] = { mod("InstantLifeLeech", "BASE", 100), },
 	["mana leech is instant"] = { mod("InstantManaLeech", "BASE", 100), },

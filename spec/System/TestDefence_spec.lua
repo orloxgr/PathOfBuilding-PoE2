@@ -3,6 +3,22 @@ describe("TestDefence", function()
 		newBuild()
 	end)
 
+	it("recoups prevented Physical damage even when Life regeneration is disabled", function()
+		build.configTab.input.customMods = "+10000 to Armour\n5% of Physical Damage prevented Recouped as Life\nCannot Regenerate Life"
+		build.configTab:BuildModList()
+		runCallback("OnFrame")
+		local out = build.calcsTab.calcsOutput
+		assert.are.equal(5, out.PhysicalDamagePreventedLifeRecoup)
+		assert.is_true(out.TotalLifeRecoupRecovery > 0)
+		local preventedRecovery = out.TotalLifeRecoupRecovery
+		build.configTab.input.customMods = "5% of Physical Damage prevented Recouped as Life\nCannot Regenerate Life"
+		build.configTab:BuildModList()
+		runCallback("OnFrame")
+		out = build.calcsTab.calcsOutput
+		assert.are.equal(5, out.PhysicalDamagePreventedLifeRecoup)
+		assert.is_true(out.TotalLifeRecoupRecovery < preventedRecovery)
+	end)
+
 	teardown(function()
 		-- newBuild() takes care of resetting everything in setup()
 	end)

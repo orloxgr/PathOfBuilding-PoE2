@@ -47,6 +47,43 @@ describe("TestTriggers", function()
 		newBuild()
 	end)
 
+	it("calculates Runic Shockwave damage without assuming Heavy Stuns or self-used Slam bonuses", function()
+		build.itemsTab:CreateDisplayItemFromRaw("Rarity: Normal\nWooden Club")
+		build.itemsTab:AddDisplayItem()
+		build.skillsTab:PasteSocketGroup("Sunder 20/0  1\nConcussive Runes 1/0  1\nAftershock II 1/0  1")
+		local group = #build.skillsTab.socketGroupList
+		selectSkill(group, 3) -- Sunder, Sunder shockwave, Runic Shockwave
+		assert.are.equal("ConcussiveRunesPlayer", build.calcsTab.mainEnv.player.mainSkill.activeEffect.grantedEffect.id)
+		assert.is_true(build.calcsTab.mainOutput.AverageDamage > 0)
+		assert.is_true(build.calcsTab.mainOutput.WardCost > 0)
+		assert.are.equal(0, build.calcsTab.mainOutput.TotalDPS)
+		local baseDamage = build.calcsTab.mainOutput.AverageDamage
+		setConfig("customMods", "Every second Slam Skill you use yourself is Ancestrally Boosted")
+		assertNear(baseDamage, build.calcsTab.mainOutput.AverageDamage)
+		setConfig("concussiveRunesTriggersPerSecond", 2)
+		local out = build.calcsTab.mainOutput
+		assert.are.equal(2, out.SkillTriggerRate)
+		assert.is_true(out.TotalDPS > 0)
+		assertNear(out.AverageDamage * 2, out.TotalDPS)
+		setConfig("customMods", "100% reduced Accuracy Rating")
+		assert.are.equal(2, build.calcsTab.mainOutput.SkillTriggerRate)
+	end)
+
+	it("requires configured empowered kills for Infernal Empowerment's Combust DPS", function()
+		build.itemsTab:CreateDisplayItemFromRaw("Rarity: Normal\nWooden Club")
+		build.itemsTab:AddDisplayItem()
+		build.skillsTab:PasteSocketGroup("Earthshatter 20/0  1")
+		build.skillsTab:PasteSocketGroup("Infernal Cry 20/0  1\nInfernal Empowerment 1/0  1")
+		local group = #build.skillsTab.socketGroupList
+		selectSkill(group, 3)
+		assert.are.equal("TriggeredInfernalEmpowermentExplosionPlayer", build.calcsTab.mainEnv.player.mainSkill.activeEffect.grantedEffect.id)
+		assert.is_true(build.calcsTab.mainOutput.AverageDamage > 0)
+		assert.are.equal(0, build.calcsTab.mainOutput.TotalDPS)
+		setConfig("infernalEmpowermentTriggersPerSecond", 2)
+		assert.are.equal(2, build.calcsTab.mainOutput.SkillTriggerRate)
+		assert.is_true(build.calcsTab.mainOutput.TotalDPS > 0)
+	end)
+
 	teardown(function()
 		-- newBuild() takes care of resetting everything in setup()
 	end)
