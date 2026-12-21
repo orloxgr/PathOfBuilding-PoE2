@@ -5,6 +5,12 @@
 --
 return function(skills, mod, flag, skill)
 ---@cast mod SkillModFunction
+#skill MPAKalguuranManifestation Verisium Projectile
+#set MPAKalguuranManifestation
+#flags auto
+#mods
+#skillEnd
+
 #skill MeleeAtAnimationSpeed
 #set MeleeAtAnimationSpeed
 #flags auto

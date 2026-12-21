@@ -123,5 +123,8 @@ return function(mod, flag)
 #monster Metadata/Monsters/LeagueExpeditionNew/PlayerSummoned/WardboundMinionPlayerSummoned Wardbound
 #limit WardboundLimit
 #emit
+#monster Metadata/Monsters/LeagueExpeditionNew/PlayerSummoned/KalguurManifestationWispPlayerSummoned_ VerisiumManifestation
+#limit ActiveVerisiumManifestationLimit
+#emit
 	return minions
 end

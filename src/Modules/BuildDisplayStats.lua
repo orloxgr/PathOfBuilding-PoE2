@@ -244,6 +244,8 @@ local displayStats = {
 	{ stat = "EarthenPillarLimit", label = "Earthen Pillar Limit", fmt = "d", hideStat = true },
 	{ stat = "MaimChance", label = "Chance to Maim", fmt = ".1f%%", hideStat = true },
 	{ stat = "HeavyStunOnPrimedChance", label = "Heavy Stun on Primed Enemies", fmt = ".0f%%", hideStat = true },
+	{ stat = "HeavyStunBuildupAvg", label = "Heavy Stun Buildup", fmt = ".1f%%", hideStat = true },
+	{ stat = "WarcryCooldownBypassRageCost", label = "Rage per Warcry Cooldown Bypass", fmt = "d", hideStat = true, lowerIsBetter = true },
 	{ stat = "SingleTargetDamageMin", label = "Single-target Damage (min)", fmt = ".1f", compPercent = true, hideStat = true },
 	{ stat = "SingleTargetDamageMax", label = "Single-target Damage (max model)", fmt = ".1f", compPercent = true, hideStat = true },
 	{ stat = "SingleTargetDPSMin", label = "Single-target Hit DPS (min)", fmt = ".1f", compPercent = true, hideStat = true },
@@ -316,6 +318,11 @@ local minionDisplayStats = {
 	{ stat = "EnergyShield", label = "Energy Shield", fmt = "d", color = colorCodes.ES, compPercent = true, modNames = { "EnergyShield", "Defences" }, ignoredSections = defenseIgnoredSections },
 	{ stat = "EnergyShieldRegenRecovery", label = "ES Recovery", fmt = ".1f", color = colorCodes.ES },
 	{ stat = "EnergyShieldLeechGainRate", label = "ES Leech/On Hit Rate", fmt = ".1f", color = colorCodes.ES, compPercent = true },
+	{ stat = "FireResist", label = "Fire Resistance", fmt = "d%%", hideStat = true },
+	{ stat = "ColdResist", label = "Cold Resistance", fmt = "d%%", hideStat = true },
+	{ stat = "LightningResist", label = "Lightning Resistance", fmt = "d%%", hideStat = true },
+	{ stat = "ChaosResist", label = "Chaos Resistance", fmt = "d%%", hideStat = true },
+	{ stat = "IgniteDuration", label = "Ignite Duration", fmt = ".2fs", hideStat = true },
 }
 -- Extra stats saved to the xml if not already saved there, mostly for 3rd party tools
 ---@type string[]

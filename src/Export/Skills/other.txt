@@ -1424,6 +1424,7 @@ statMap = {
 #mods
 #skillEnd
 
+#minionList VerisiumManifestation
 #skill TriggeredManifestRunePlayer
 #set TriggeredManifestRunePlayer
 #flags auto

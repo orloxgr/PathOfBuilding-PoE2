@@ -3416,6 +3416,9 @@ return function(mod, flag, skill)
 ["spike_slam_max_spikes"] = {
 	mod("Multiplier:EarthenPillarLimit", "BASE", nil),
 },
+["base_number_of_verisium_runes_allowed"] = {
+	mod("ActiveVerisiumManifestationLimit", "BASE", nil),
+},
 ["earthshatter_damage_+%_final_per_spike"] = {
 	mod("Damage", "MORE", nil, ModFlag.Hit, 0, { type = "Multiplier", var = "EarthshatterPillars", limitVar = "EarthenPillarLimit" }),
 },

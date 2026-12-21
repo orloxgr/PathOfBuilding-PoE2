@@ -4,9 +4,9 @@
 -- Minion Data
 -- Monster data (c) Grinding Gear Games
 --
-			return function(mod, flag)
-				---@class MinionData
-				local minions = {}
+return function(mod, flag)
+	---@class MinionData
+	local minions = {}
 minions["RaisedZombie"] = {
 	name = "Raised Zombie",
 	monsterTags = { "animal_claw_weapon", "flesh_armour", "is_unarmed", "medium_height", "melee", "physical_affinity", "Unarmed_onhit_audio", "undead", "very_slow_movement", "zombie", },
@@ -1380,5 +1380,40 @@ minions["Wardbound"] = {
 		-- set_minion_cannot_be_directed [set_minion_cannot_be_directed = 1]
 	},
 }
-				return minions
-			end
+minions["VerisiumManifestation"] = {
+	name = "Verisium Manifestation",
+	monsterTags = { "allows_additional_projectiles", "allows_inc_aoe", "cold_affinity", "construct", "extra_extra_small_height", "fast_movement", "ghost", "is_unarmed", "melee", "Slice1HMetal_onhit_audio", },
+	life = 0.25,
+	baseDamageIgnoresAttackSpeed = true,
+	fireResist = 0,
+	coldResist = 0,
+	lightningResist = 0,
+	chaosResist = 0,
+	companionFireResist = 0,
+	companionColdResist = 0,
+	companionLightningResist = 0,
+	companionChaosResist = 0,
+	damage = 0.7,
+	damageSpread = 0.2,
+	attackTime = 1,
+	attackRange = 50,
+	accuracy = 1,
+	critChance = 5,
+	limit = "ActiveVerisiumManifestationLimit",
+	baseMovementSpeed = 45,
+	spectreReservation = 50,
+	companionReservation = 30,
+	monsterCategory = "Construct",
+	spawnLocation = {
+	},
+	skillList = {
+		"MPAKalguuranManifestation",
+	},
+	modList = {
+		-- set_item_drop_slots [set_item_drop_slots = 0]
+		-- set_action_attack_or_cast_time_uses_animation_length [set_action_attack_or_cast_time_uses_animation_length = 0]
+		-- untargetable_by_monster_ai [untargetable_by_monster_ai = 1]
+	},
+}
+	return minions
+end

@@ -20308,6 +20308,9 @@ skills["TriggeredManifestRunePlayer"] = {
 	name = "Manifest Rune",
 	hidden = true,
 	icon = "Art/2DArt/SkillIcons/ExpeditionRunewordManifest.dds",
+	minionList = {
+		"VerisiumManifestation",
+	},
 	description = "Summon a short-lived Verisium Manifestation that launches Projectile Attacks at enemies.",
 	skillTypes = { [SkillType.Minion] = true, [SkillType.Duration] = true, [SkillType.MinionsCanExplode] = true, [SkillType.Totemable] = true, [SkillType.Multicastable] = true, [SkillType.Triggerable] = true, [SkillType.CreatesMinion] = true, [SkillType.UsableWhileMoving] = true, [SkillType.OngoingSkill] = true, [SkillType.AttackInPlace] = true, [SkillType.Cooldown] = true, },
 	minionSkillTypes = { [SkillType.Attack] = true, [SkillType.Hit] = true, [SkillType.Projectile] = true, },
@@ -20367,7 +20370,7 @@ skills["TriggeredManifestRunePlayer"] = {
 			statDescriptionScope = "manifest_rune",
 			baseFlags = {
 				duration = true, -- duration stat on a minion summon, duration stat with Duration type
-				minion = true, -- Minion + CreatesMinion types without hit or offering
+				minion = true, -- has a #minionList, Minion + CreatesMinion types without hit or offering
 			},
 			constantStats = {
 				{ "base_number_of_verisium_runes_allowed", 10 },

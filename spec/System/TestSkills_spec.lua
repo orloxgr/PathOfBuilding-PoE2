@@ -2990,6 +2990,55 @@ describe("TestSkills", function()
 		assert.are.near(1.6, out.RemnantPickupRangeMod, 0.0001)
 	end)
 
+	it("Manifest Rune calculates its minion attack and life-based support effects", function()
+		build.skillsTab:PasteSocketGroup("Verisium Manifestations 20/0  1\nInfernal Legion II 1/0  1\nElemental Army 1/0  1\nEternal Flame II 1/0  1\nFire Exposure 1/0  1\nPotent Exposure 1/0  1")
+		local group = build.skillsTab.socketGroupList[1]
+		group.mainActiveSkill = 2
+		group.mainActiveSkillCalcs = 2
+		local gem = group.gemList[1]
+		local function recalcMinion(index)
+			gem.skillMinionSkill = index
+			gem.skillMinionSkillCalcs = index
+			build.buildFlag = true
+			runCallback("OnFrame")
+			return build.calcsTab.mainEnv.minion.output
+		end
+		local attack = recalcMinion(1)
+		assert.is_true(attack.TotalDPS > 0)
+		assert.are.equal(10, build.calcsTab.mainOutput.ActiveMinionLimit)
+		local supported = recalcMinion(2)
+		assert.is_true(supported.Life > 0)
+		assert.is_true(supported.IgniteDPS > 0)
+		group.gemList[3].enabled = false
+		local withoutArmy = recalcMinion(2)
+		assert.are.equal(30, supported.FireResist - withoutArmy.FireResist)
+		local tooltip = new("Tooltip"):Tooltip()
+		build:AddStatComparesToTooltip(tooltip, { Minion = supported }, { Minion = withoutArmy }, "Removing support:")
+		local found = false
+		for _, line in ipairs(tooltip.lines) do
+			found = found or line.text:find("Fire Resistance", 1, true) ~= nil
+		end
+		assert.is_true(found)
+		group.gemList[3].enabled = true
+		group.gemList[4].enabled = false
+		local withoutDuration = recalcMinion(2)
+		assert.are.near(supported.IgniteDuration / 2, withoutDuration.IgniteDuration, 0.001)
+		group.gemList[4].enabled = true
+		build.configTab.input.conditionEnemyFireExposure = true
+		build.configTab:BuildModList()
+		local exposed = recalcMinion(2)
+		group.gemList[6].enabled = false
+		local withoutPotentExposure = recalcMinion(2)
+		assert.is_true(exposed.IgniteDPS > withoutPotentExposure.IgniteDPS)
+		group.gemList[5].enabled = false
+		local withoutExposure = recalcMinion(2)
+		assert.is_true(withoutPotentExposure.IgniteDPS > withoutExposure.IgniteDPS)
+		group.gemList[2].enabled = false
+		local noLegion = recalcMinion(1)
+		assert.are.equal(1, #build.calcsTab.mainEnv.minion.activeSkillList)
+		assert.is_true(noLegion.TotalDPS > 0)
+	end)
+
 	it("Earthshatter quality scales Hit damage with existing pillars up to its limit", function()
 		build.itemsTab:CreateDisplayItemFromRaw("Rarity: Normal\nWooden Club")
 		build.itemsTab:AddDisplayItem()
