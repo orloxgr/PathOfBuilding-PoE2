@@ -49,8 +49,9 @@ describe("TestPassiveWording", function()
 		resetBuild()
 	end)
 
-	it("calculates Surpassing fissures and branching without assuming overlapping hits", function()
+	it("keeps ordinary damage separate from explicit single-target overlap scenarios", function()
 		equipItem("Weapon 1", "Rarity: Normal\nWooden Club")
+		build.configTab.input.enemyArmour = 0
 		local base = setMainSkill("Earthshatter 20/0  1")
 		local baseDamage = base.AverageDamage
 		allocNode(1155) -- Devastation
@@ -61,6 +62,9 @@ describe("TestPassiveWording", function()
 		assert.are.near(0.3, out.AdditionalFissureBranches, 0.0001)
 		assert.are.near(8.8, out.Duration, 0.034)
 		assert.are.near(baseDamage, out.AverageDamage, 0.001)
+		assert.are.near(base.TotalDPS, out.TotalDPS, 0.001)
+		assert.are.near(baseDamage, out.SingleTargetDamageMin, 0.001)
+		assert.are.near(baseDamage * 1.69, out.SingleTargetDamageMax, 0.001)
 
 		local tooltip = new("Tooltip"):Tooltip()
 		build:AddStatComparesToTooltip(tooltip, base, out, "Allocating these nodes will give you:")
@@ -72,7 +76,9 @@ describe("TestPassiveWording", function()
 		assert.is_not_nil(text:find("+0.30 Avg. Primary Fissures", 1, true))
 		assert.is_not_nil(text:find("+0.30 Avg. Extra Branches per Fissure", 1, true))
 		assert.is_not_nil(text:find("Fissure Skill Duration", 1, true))
-		assert.is_nil(text:find("Hit DPS", 1, true))
+		assert.is_not_nil(text:find("Single-target Hit DPS (max model)", 1, true))
+		assert.is_not_nil(text:find("Min: one hit", 1, true))
+		assert.is_not_nil(text:find("branch multiplicity is not verified", 1, true))
 
 		tooltip:Clear()
 		build:AddStatComparesToTooltip(tooltip, out, base, "Unallocating these nodes will give you:")
@@ -88,9 +94,59 @@ describe("TestPassiveWording", function()
 		assert.are.near(1.55, out.AdditionalFissureBranches, 0.0001)
 		out = setMainSkill("Earthshatter 20/0  1\nUpheaval 1/0  1")
 		assert.are.near(3.55, out.FissureCount, 0.0001)
+		build.configTab.input.fissureBranchHits = 0
+		out = recalc()
+		assert.are.near(out.AverageDamage * out.FissureCount, out.SingleTargetDamageMax, 0.001)
+		build.configTab.input.fissureBranchHits = 10
+		out = setMainSkill("Earthshatter 20/0  1", nil, { EarthshatterPlayer = 2 })
+		assert.are.equal(9, out.SingleTargetOverlapHits)
+		assert.are.near(out.AverageDamage * 9, out.SingleTargetDamageMax, 0.001)
+		local unmitigated = out.SingleTargetDamageMax
+		build.configTab.input.enemyArmour = 10000
+		out = recalc()
+		assert.is_true(out.SingleTargetDamageMax < unmitigated)
+		assert.are.near(out.AverageDamage * 9, out.SingleTargetDamageMax, 0.001)
+		out = setMainSkill("Sunder 20/0  1")
+		assert.are.near(out.AverageDamage, out.SingleTargetDamageMin, 0.001)
+		assert.is_true(out.SingleTargetDamageMax > out.SingleTargetDamageMin)
 		out = setMainSkill("Mace Strike 20/0  1")
 		assert.is_nil(out.FissureCount)
 		assert.is_nil(out.AdditionalFissureBranches)
+		assert.is_nil(out.SingleTargetDamageMax)
+	end)
+
+	it("compares global Warcry recovery while an attack is selected", function()
+		equipItem("Weapon 1", "Rarity: Normal\nWooden Club")
+		build.configTab.input.customMods = "+1000 to maximum Life\n+1000 to maximum Mana"
+		local base = setMainSkill("Earthshatter 20/0  1")
+		allocNode(1169) -- Urgent Call
+		local out = recalc()
+		assert.are.equal(math.floor(out.Life * 0.02), out.LifeRecoveredOnWarcry)
+		assert.are.equal(math.floor(out.Mana * 0.02), out.ManaRecoveredOnWarcry)
+		local tooltip = new("Tooltip"):Tooltip()
+		assert.is_true(build:AddStatComparesToTooltip(tooltip, base, out, "Allocating:") > 0)
+		local found = false
+		for _, line in ipairs(tooltip.lines) do
+			found = found or line.text:find("Life Recovered per Warcry", 1, true) ~= nil
+		end
+		assert.is_true(found)
+	end)
+
+	it("compares Crushing Blows without assuming the enemy is always Primed", function()
+		equipItem("Weapon 1", "Rarity: Normal\nWooden Club")
+		local base = setMainSkill("Earthshatter 20/0  1")
+		allocNode(59372) -- Crushing Impacts
+		local out = recalc()
+		assert.are.equal(100, out.HeavyStunOnPrimedChance)
+		assert.is_nil(out.HeavyStunOnPrimedHit)
+		assert.are.near(base.AverageDamage, out.AverageDamage, 0.001)
+		local tooltip = new("Tooltip"):Tooltip()
+		build:AddStatComparesToTooltip(tooltip, base, out, "Allocating:")
+		local found = false
+		for _, line in ipairs(tooltip.lines) do
+			found = found or line.text:find("Heavy Stun on Primed Enemies", 1, true) ~= nil
+		end
+		assert.is_true(found)
 	end)
 
 	describe("distance-based close-range passives", function()

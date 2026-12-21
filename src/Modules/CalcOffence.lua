@@ -2189,10 +2189,15 @@ function calcs.offence(env, actor, activeSkill)
 	if skillFlags.warcry then
 		output.WarcryCastTime = calcWarcryCastTime(skillModList, skillCfg, skillData, actor)
 		output.WarcryCooldownBypassRageCost = skillModList:Sum("BASE", skillCfg, "WarcryCooldownBypassRageCost")
+	end
+	-- Global recovery passives must also appear in tree comparisons while an attack is selected.
+	do
+		local warcryModList = skillFlags.warcry and skillModList or modDB
+		local warcryCfg = skillFlags.warcry and skillCfg or nil
 		for _, resource in ipairs({ "Life", "Mana" }) do
-			local recovery = skillModList:Sum("BASE", skillCfg, resource .. "RecoverOnWarcry")
+			local recovery = warcryModList:Sum("BASE", warcryCfg, resource .. "RecoverOnWarcry")
 			if recovery > 0 then
-				output[resource .. "RecoveredOnWarcry"] = skillModList:Flag(skillCfg, "CannotGain" .. resource, "CannotRecover" .. resource .. "OutsideLeech") and 0 or m_floor(output[resource] * recovery / 100)
+				output[resource .. "RecoveredOnWarcry"] = warcryModList:Flag(warcryCfg, "CannotGain" .. resource, "CannotRecover" .. resource .. "OutsideLeech") and 0 or m_floor(output[resource] * recovery / 100)
 				if breakdown then
 					breakdown[resource .. "RecoveredOnWarcry"] = {
 						s_format("%d x %.2f ^8(maximum %s x recovery fraction)", output[resource], recovery / 100, resource:lower()),
@@ -2205,6 +2210,7 @@ function calcs.offence(env, actor, activeSkill)
 	if skillFlags.hit then
 		output.MaimChance = m_min(100, skillModList:Sum("BASE", skillCfg, "MaimChance"))
 		output.CrushingBlow = skillModList:Flag(skillCfg, "CrushingBlow") or nil
+		output.HeavyStunOnPrimedChance = output.CrushingBlow and 100 or 0
 		output.HeavyStunOnPrimedHit = output.CrushingBlow and enemyDB:Flag(nil, "Condition:PrimedForStun") or nil
 		if breakdown and output.MaimChance > 0 then
 			breakdown.MaimChance = { "Chance per hit. Enable 'Is the enemy Maimed?' to calculate its debuff effects." }
@@ -7041,4 +7047,41 @@ function calcs.offence(env, actor, activeSkill)
 	output.CullingDPS = output.CombinedDPS * (bestCull - 1)
 	output.ReservationDPS = output.CombinedDPS * (output.ReservationDpsMultiplier - 1)
 	output.CombinedDPS = output.CombinedDPS * bestCull * output.ReservationDpsMultiplier
+
+	-- Separate, explicitly hypothetical overlap scenarios. Keep ordinary DPS and Full DPS intact.
+	local effectId = activeSkill.activeEffect.grantedEffect.id
+	if (effectId == "EarthshatterPlayer" or effectId == "SunderPlayer") and output.FissureCount and output.AverageDamage then
+		local branchHits = env.configInput.fissureBranchHits
+		branchHits = branchHits == nil and 1 or m_max(0, branchHits)
+		local hitCount = m_max(1, output.FissureCount * (1 + output.AdditionalFissureBranches * branchHits))
+		local statSet = env.mode == "CALCS" and activeSkill.activeEffect.statSetCalcs or activeSkill.activeEffect.statSet
+		local explosion = statSet.statSet.label == "Explosion"
+		if explosion and output.EarthenPillarLimit then
+			hitCount = m_min(hitCount, output.EarthenPillarLimit)
+		end
+		output.SingleTargetDamageMin = output.AverageDamage
+		output.SingleTargetDamageMax = output.AverageDamage * hitCount
+		output.SingleTargetDPSMin = output.TotalDPS
+		output.SingleTargetDPSMax = output.TotalDPS * hitCount
+		output.SingleTargetOverlapHits = hitCount
+		output.SingleTargetBranchHits = branchHits
+		if breakdown then
+			local notes = {
+				"One enemy, using the existing Configuration > Enemy Stats and combat conditions.",
+				"Minimum scenario: one hit; additional fissures/branches miss that enemy.",
+				"Maximum scenario: full overlap; a model estimate, not a verified in-game upper bound.",
+				s_format("Assumes %.2f additional hits per extra branch; no recursive branching.", branchHits),
+				"Surpassing chances are expected event counts, not a guaranteed maximum roll.",
+				s_format("%.2f primary fissures x (1 + %.2f extra branches x %.2f hits)", output.FissureCount, output.AdditionalFissureBranches, branchHits),
+			}
+			if explosion then
+				t_insert(notes, s_format("Explosion hits capped at %d Earthen Pillars; assumes they can be detonated together.", output.EarthenPillarLimit))
+				t_insert(notes, "DPS also assumes the existing attack rate can supply and detonate those pillars. Warcry cadence is not simulated.")
+			end
+			for _, stat in ipairs({ "SingleTargetDamageMin", "SingleTargetDamageMax", "SingleTargetDPSMin", "SingleTargetDPSMax" }) do
+				breakdown[stat] = copyTable(notes)
+				t_insert(breakdown[stat], s_format("= %.1f", output[stat]))
+			end
+		end
+	end
 end

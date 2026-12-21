@@ -2084,6 +2084,11 @@ function PassiveTreeViewClass:AddNodeTooltip(tooltip, node, build, incSmallPassi
 			count = count + build:AddStatComparesToTooltip(tooltip, calcBase, pathOutput, node.alloc and "^7Unallocating this node and all nodes depending on it will give you:" or "^7Allocating this node and all nodes leading to it will give you:", pathLength)
 		end
 		if count == 0 then
+			local weaponSet = build.calcsTab.mainEnv.weaponSet
+			if node.alloc and node.allocMode and node.allocMode > 0 and node.allocMode ~= weaponSet then
+				tooltip:AddLine(14, string.format("^8Allocated for weapon set %d; the selected skill uses set %d.", node.allocMode, weaponSet))
+				tooltip:AddLine(14, "^8Select a skill using that weapon set to compare this node's effects.")
+			end
 			if isGranted then
 				tooltip:AddLine(14, string.format("^7This node is granted by an item. Removing it will cause no changes"))
 			else

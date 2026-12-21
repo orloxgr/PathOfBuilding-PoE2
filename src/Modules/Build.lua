@@ -2641,6 +2641,19 @@ function buildMode:AddStatComparesToTooltip(tooltip, baseOutput, compareOutput, 
 		end
 	end
 	count = count + self:CompareStatList(tooltip, self.displayStats, self.calcsTab.mainEnv.player, baseOutput, compareOutput, header, nodeCount)
+	if baseOutput.SingleTargetDamageMax and compareOutput.SingleTargetDamageMax and (m_abs(baseOutput.SingleTargetDamageMax - compareOutput.SingleTargetDamageMax) > 0.001 or m_abs(baseOutput.SingleTargetDamageMin - compareOutput.SingleTargetDamageMin) > 0.001) then
+		if m_abs(baseOutput.SingleTargetDamageMin - compareOutput.SingleTargetDamageMin) <= 0.001 then
+			tooltip:AddLine(14, "^8+0.0 Single-target Damage (min) (+0.0%)")
+		end
+		if m_abs(baseOutput.SingleTargetDPSMin - compareOutput.SingleTargetDPSMin) <= 0.001 then
+			tooltip:AddLine(14, "^8+0.0 Single-target Hit DPS (min) (+0.0%)")
+		end
+		local boss = self.configTab.input.enemyIsBoss or "None"
+		tooltip:AddLine(14, "^8Single enemy: "..(boss == "None" and "normal enemy" or boss.." boss").." (Configuration > Enemy Stats).")
+		tooltip:AddLine(14, "^8Min: one hit. Max model: full overlap; ordinary DPS is unchanged.")
+		tooltip:AddLine(14, s_format("^8Assumes %.2f extra hits per branch; branch multiplicity is not verified.", compareOutput.SingleTargetBranchHits))
+		tooltip:AddLine(14, "^8Expected chances; Explosion is pillar-capped. Requires sufficient detonation rate.")
+	end
 	return count
 end
 

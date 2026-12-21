@@ -4,7 +4,7 @@ Run the executable under `runtime/` to use the development checkout. Its builds 
 
 ## Fissures and Earthshatter
 
-The Calcs tab shows the average number of primary fissures per creation event and the average number of additional branching events per fissure. Surpassing chance is not capped at 100%. These counts do not assume that every fissure or branch hits the same enemy, so allocating Ruination does not automatically multiply single-target DPS.
+The Calcs tab shows the average number of primary fissures per creation event and the average number of additional branching events per fissure. Surpassing chance is not capped at 100%. These counts do not assume that every fissure or branch hits the same enemy, so ordinary Hit DPS and Full DPS are not automatically multiplied by allocating Ruination.
 
 Tree node, item and gem comparison tooltips also show changes to these counts and fissure skill duration. The comparison uses the selected main skill: select Earthshatter to see fissure changes, a Warcry to see recovery per Warcry, or a remnant skill to see remnant changes. Stat differences in tree tooltips must be enabled (Ctrl+D toggles them). A change in branches describes coverage and event count; it does not establish additional damage to one enemy.
 
@@ -25,3 +25,13 @@ For Earthshatter, Calcs also shows the Earthen Pillar limit and lifetime. Set **
 Urgent Call shows Life and Mana recovered per Warcry use. Made to Last contributes recovery from prevented Physical damage to the Recoup calculation, rather than treating it as Life regeneration.
 
 Chance to Maim is shown separately from the enemy's current state. Enable **Is the enemy Maimed?** to apply Maim's debuff effects. For Crushing Blows, **Is the enemy Primed for Stun?** records the required target state; the calculation does not assume permanent Heavy Stun uptime.
+
+## Single-target overlap scenarios
+
+Earthshatter and Sunder also expose minimum-scenario and maximum-model Hit Damage and Hit DPS in Calcs and the common node/item/gem comparisons. Both reuse the selected enemy under **Configuration > Enemy Stats** (boss type, level, armour, resistances and combat conditions). There is no separate target selector.
+
+The minimum scenario counts one hit and assumes the additional fissures/branches miss that enemy. The maximum model assumes full overlap and computes `primary fissures * (1 + extra branching events * model hits per branch)`. It uses expected Surpassing event counts, not a maximum random roll. Explosion is capped at the gem's Earthen Pillar limit. These are separate scenario outputs; they do not alter normal Hit DPS or Full DPS, or multiply ailments.
+
+**Extra hits per branch (model)** defaults to one. This is an explicit best-effort assumption, not a verified game mechanic: the number of children/end-pillars per branching event and same-target repeat-hit restrictions have not been established. Zero excludes branch damage. The model assumes no recursive branching. Its upper result is not a proven in-game upper bound. Explosion DPS additionally assumes that the existing attack rate can supply and detonate the modeled pillars; Warcry timing, stationary-target placement, pillar replacement and geometry are not simulated. Existing active pillars for the quality bonus remain controlled by the separate pillar-count setting.
+
+Global Warcry recovery is visible in comparisons even with an attack selected. Crushing Blows compares its guaranteed Heavy Stun **against Primed enemies** without assuming that all enemies are always Primed.
