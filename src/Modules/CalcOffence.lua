@@ -5832,7 +5832,10 @@ function calcs.offence(env, actor, activeSkill)
 			-- The average number of ailment that will be active on the enemy at once
 			local ailmentStacks = output.HitChance / 100 * ailmentChance * output.DpsMultiplier
 			local configStacks = (gasCloud or necrotic) and 0 or enemyDB:Sum("BASE", nil, "Multiplier:" .. ailment .. "Stacks")
-			if gasCloud then
+			if skillData.triggered and skillData.triggerRate == 0 then
+				-- An inactive trigger cannot sustain ailments; it is not a single self-cast.
+				ailmentStacks = 0
+			elseif gasCloud then
 				-- Assume one active poison while the target is inside the cloud.
 				ailmentStacks = 1
 			elseif not skillData.triggeredOnDeath then
