@@ -7084,7 +7084,8 @@ function calcs.offence(env, actor, activeSkill)
 			}
 			if explosion then
 				t_insert(notes, s_format("Explosion hits capped at %d Earthen Pillars; assumes they can be detonated together.", output.EarthenPillarLimit))
-				t_insert(notes, "DPS also assumes the existing attack rate can supply and detonate those pillars. Warcry cadence is not simulated.")
+				t_insert(notes, s_format("Hit DPS already includes the existing %.2fx Aftershock factor once.", output.AftershockEffect))
+				t_insert(notes, "DPS assumes the existing attack rate can supply and activate those pillars. Aftershock/Warcry timing and pillar reuse are not simulated.")
 			end
 			for _, stat in ipairs({ "SingleTargetDamageMin", "SingleTargetDamageMax", "SingleTargetDPSMin", "SingleTargetDPSMax" }) do
 				breakdown[stat] = copyTable(notes)
