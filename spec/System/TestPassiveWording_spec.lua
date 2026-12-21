@@ -62,6 +62,26 @@ describe("TestPassiveWording", function()
 		assert.are.near(8.8, out.Duration, 0.034)
 		assert.are.near(baseDamage, out.AverageDamage, 0.001)
 
+		local tooltip = new("Tooltip"):Tooltip()
+		build:AddStatComparesToTooltip(tooltip, base, out, "Allocating these nodes will give you:")
+		local text = { }
+		for _, line in ipairs(tooltip.lines) do
+			table.insert(text, line.text)
+		end
+		text = table.concat(text, "\n")
+		assert.is_not_nil(text:find("+0.30 Avg. Primary Fissures", 1, true))
+		assert.is_not_nil(text:find("+0.30 Avg. Extra Branches per Fissure", 1, true))
+		assert.is_not_nil(text:find("Fissure Skill Duration", 1, true))
+		assert.is_nil(text:find("Hit DPS", 1, true))
+
+		tooltip:Clear()
+		build:AddStatComparesToTooltip(tooltip, out, base, "Unallocating these nodes will give you:")
+		local hasBranchLoss = false
+		for _, line in ipairs(tooltip.lines) do
+			hasBranchLoss = hasBranchLoss or line.text:find("-0.30 Avg. Extra Branches per Fissure", 1, true) ~= nil
+		end
+		assert.is_true(hasBranchLoss)
+
 		build.configTab.input.customMods = "125% Surpassing Chance to create an additional Fissure\n125% Surpassing Chance for Fissures to Branch an additional time"
 		out = recalc()
 		assert.are.near(2.55, out.FissureCount, 0.0001)
