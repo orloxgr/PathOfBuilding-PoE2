@@ -292,6 +292,13 @@ statMap = {
 #mods
 #skillEnd
 
+#skill ConcussiveRunesPlayer
+#set ConcussiveRunesPlayer
+#flags auto
+infoMessage = "Set successful Runic Shockwaves per second in Configuration; each trigger requires Runic Ward.",
+#mods
+#skillEnd
+
 #from tree
 #skill DemonFormPlayer
 #set DemonFormPlayer
