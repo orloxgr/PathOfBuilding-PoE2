@@ -88,6 +88,36 @@ describe("TestGemSelectControl", function()
 			assert.are.equal(originalGem, group.gemList[1])
 			assert.are.equal(1, #group.gemList)
 		end
+
+		-- The equipped gem has no selection delta, but must still show its skill's damage.
+		group.gemList[2] = { nameSpec = "Kaom's Madness", level = 1, quality = 0, enabled = true, count = 1 }
+		build.skillsTab:ProcessSocketGroup(group)
+		build.buildFlag = true
+		runCallback("OnFrame")
+		build.calcsTab:BuildOutput()
+		runCallback("OnFrame")
+		local calcFunc, calcBase = build.calcsTab:GetMiscCalculator()
+		local output = control:CalcOutputWithThisGem(calcFunc, group.gemList[2].gemData, false)
+		assert.are.near(calcBase.SingleTargetDPSMax, output.SingleTargetDPSMax, 0.001)
+		for _, previewOutput in ipairs({ output, false }) do
+			control.tooltip:Clear()
+			control:AddGemTooltip(group.gemList[2], true, previewOutput or nil)
+			local text = ""
+			for _, line in ipairs(control.tooltip.lines) do
+				text = text .. (line.text or "") .. "\n"
+			end
+			assert.is_truthy(text:find("Main skill: Earthshatter (Slam)", 1, true))
+			for _, stat in ipairs({
+				{ label = "Damage (min +1)", field = "SingleTargetDamageMin" },
+				{ label = "Damage (max model)", field = "SingleTargetDamageMax" },
+				{ label = "Hit DPS (min +1)", field = "SingleTargetDPSMin" },
+				{ label = "Hit DPS (max model)", field = "SingleTargetDPSMax" },
+			}) do
+				assert.is_truthy(text:find(string.format("Single-target %s: %.1f", stat.label, output[stat.field]), 1, true))
+			end
+			assert.is_truthy(text:find("Configuration > Enemy Stats", 1, true))
+			assert.is_truthy(text:find("full overlap", 1, true))
+		end
 	end)
 
 	it("keeps the current gem selected when the DPS list is resorted", function()
