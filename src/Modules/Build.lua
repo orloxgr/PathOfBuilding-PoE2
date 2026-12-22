@@ -2650,6 +2650,9 @@ function buildMode:AddStatComparesToTooltip(tooltip, baseOutput, compareOutput, 
 		end
 		local boss = self.configTab.input.enemyIsBoss or "None"
 		tooltip:AddLine(14, "^8Single enemy: "..(boss == "None" and "normal enemy" or boss.." boss").." (Configuration > Enemy Stats).")
+		if compareOutput.EarthenPillarCount then
+			tooltip:AddLine(14, s_format("^8Earthshatter quality uses %d active Earthen Pillars (Configuration > Skill Options).", compareOutput.EarthenPillarCount))
+		end
 		tooltip:AddLine(14, "^8Min model: one base hit + one additional hit, capped by available expected hits.")
 		tooltip:AddLine(14, s_format("^8Overlap model: %.2f hits (min) to %.2f hits (max); ordinary DPS is unchanged.", compareOutput.SingleTargetMinHits, compareOutput.SingleTargetOverlapHits))
 		tooltip:AddLine(14, s_format("^8Assumes %.2f extra hits per branch; branch multiplicity is not verified.", compareOutput.SingleTargetBranchHits))

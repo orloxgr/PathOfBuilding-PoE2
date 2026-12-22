@@ -61,7 +61,8 @@ describe("TestGemSelectControl", function()
 		local group = build.skillsTab.displayGroup
 		local originalGem = group.gemList[1]
 		local control = build.skillsTab.gemSlots[2].nameSpec
-		local kaomId = "Default:Metadata/Items/Gems/SkillGemKaomsMadnessSupport"
+		local kaomGem = data.gems["Metadata/Items/Gems/SkillGemKaomsMadnessSupport"]
+		local kaomId = "Default:" .. kaomGem.id
 		local fieldControl = build.skillsTab.controls.sortGemsByDPSFieldControl
 		for _, scenario in ipairs({
 			{ field = "CombinedDPS", ratio = 0.64, color = "^xFF4422" },
@@ -89,35 +90,44 @@ describe("TestGemSelectControl", function()
 			assert.are.equal(1, #group.gemList)
 		end
 
-		-- The equipped gem has no selection delta, but must still show its skill's damage.
-		group.gemList[2] = { nameSpec = "Kaom's Madness", level = 1, quality = 0, enabled = true, count = 1 }
-		build.skillsTab:ProcessSocketGroup(group)
+		-- Both sides of the comparison include the allocated fissure passives.
+		for _, nodeId in ipairs({ 1155, 35220 }) do -- Devastation, Ruination
+			build.spec.allocNodes[nodeId] = build.spec.nodes[nodeId]
+		end
 		build.buildFlag = true
 		runCallback("OnFrame")
 		build.calcsTab:BuildOutput()
 		runCallback("OnFrame")
 		local calcFunc, calcBase = build.calcsTab:GetMiscCalculator()
-		local output = control:CalcOutputWithThisGem(calcFunc, group.gemList[2].gemData, false)
-		assert.are.near(calcBase.SingleTargetDPSMax, output.SingleTargetDPSMax, 0.001)
-		for _, previewOutput in ipairs({ output, false }) do
-			control.tooltip:Clear()
-			control:AddGemTooltip(group.gemList[2], true, previewOutput or nil)
-			local text = ""
-			for _, line in ipairs(control.tooltip.lines) do
-				text = text .. (line.text or "") .. "\n"
-			end
-			assert.is_truthy(text:find("Main skill: Earthshatter (Slam)", 1, true))
-			for _, stat in ipairs({
-				{ label = "Damage (min +1)", field = "SingleTargetDamageMin" },
-				{ label = "Damage (max model)", field = "SingleTargetDamageMax" },
-				{ label = "Hit DPS (min +1)", field = "SingleTargetDPSMin" },
-				{ label = "Hit DPS (max model)", field = "SingleTargetDPSMax" },
-			}) do
-				assert.is_truthy(text:find(string.format("Single-target %s: %.1f", stat.label, output[stat.field]), 1, true))
-			end
-			assert.is_truthy(text:find("Configuration > Enemy Stats", 1, true))
-			assert.is_truthy(text:find("full overlap", 1, true))
+		local output = control:CalcOutputWithThisGem(calcFunc, kaomGem, false)
+		assert.are.near(1.69, calcBase.SingleTargetMinHits, 0.001)
+		assert.are.near(calcBase.AverageDamage * 1.69, calcBase.SingleTargetDamageMin, 0.001)
+		assert.are.equal(2, output.SingleTargetMinHits)
+		assert.are.near(output.AverageDamage * 2, output.SingleTargetDamageMin, 0.001)
+		assert.are.near(5.59, output.SingleTargetOverlapHits, 0.001)
+		control.tooltip:Clear()
+		control:AddGemTooltip({ gemData = kaomGem, level = 1, quality = 0 })
+		for _, line in ipairs(control.tooltip.lines) do
+			assert.is_nil(line.text and line.text:find("Single-target", 1, true))
 		end
+		control.tooltip:AddSeparator(10)
+		build:AddStatComparesToTooltip(control.tooltip, calcBase, output, "Selecting this gem will give you:")
+		local lines = { }
+		for _, line in ipairs(control.tooltip.lines) do
+			if line.text then
+				lines[#lines + 1] = line.text
+				if line.text:find("Single-target", 1, true) then
+					assert.is_truthy(line.text:find("%%"))
+				end
+			end
+		end
+		local text = table.concat(lines, "\n")
+		assert.is_truthy(text:find(colorCodes.NEGATIVE .. formatNumSep(string.format("%+.1f", output.SingleTargetDamageMin - calcBase.SingleTargetDamageMin)) .. " Single-target Damage (min)", 1, true))
+		assert.is_truthy(text:find(colorCodes.POSITIVE .. formatNumSep(string.format("%+.1f", output.SingleTargetDPSMax - calcBase.SingleTargetDPSMax)) .. " Single-target Hit DPS (max model)", 1, true))
+		assert.is_true(text:find("Single-target Damage (min)", 1, true) < text:find("Attack Rate", 1, true))
+		assert.is_true(text:find("Single-target Hit DPS (max model)", 1, true) < text:find("AoE Radius", 1, true))
+		assert.are.equal(originalGem, group.gemList[1])
+		assert.are.equal(1, #group.gemList)
 	end)
 
 	it("keeps the current gem selected when the DPS list is resorted", function()

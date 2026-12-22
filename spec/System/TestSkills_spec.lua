@@ -3048,12 +3048,16 @@ describe("TestSkills", function()
 		build.configTab:BuildModList()
 		runCallback("OnFrame")
 		local baseDamage = build.calcsTab.calcsOutput.AverageDamage
+		local baseScenario = copyTable(build.calcsTab.calcsOutput, true)
 		build.configTab.input.earthshatterPillars = 9
 		build.configTab:BuildModList()
 		runCallback("OnFrame")
 		local out = build.calcsTab.calcsOutput
 		assert.are.equal(9, out.EarthenPillarLimit)
 		assert.are.near(baseDamage * 1.54, out.AverageDamage, 1) -- damage rolls round to integers
+		for _, stat in ipairs({ "SingleTargetDamageMin", "SingleTargetDamageMax", "SingleTargetDPSMin", "SingleTargetDPSMax" }) do
+			assert.are.near(1.54, out[stat] / baseScenario[stat], 0.001)
+		end
 		local cappedDamage = out.AverageDamage
 		build.configTab.input.earthshatterPillars = 100
 		build.configTab:BuildModList()

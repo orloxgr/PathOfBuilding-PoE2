@@ -602,7 +602,7 @@ function GemSelectClass:Draw(viewPort, noTooltip)
 							corruptLevel = self.skillsTab.defaultCorruptionLevel,
 							corrupted = self.skillsTab.defaultCorruptionState == true,
 						}
-					self:AddGemTooltip(gemInstance, false, output)
+					self:AddGemTooltip(gemInstance)
 					self.tooltip:AddSeparator(10)
 					self.skillsTab.build:AddStatComparesToTooltip(self.tooltip, calcBase, output, "^7Selecting this gem will give you:")
 				end
@@ -683,31 +683,8 @@ function GemSelectClass:CheckSupporting(gemA, gemB)
 		(gemA.gemData.secondaryGrantedEffect and gemA.gemData.secondaryGrantedEffect.support and not gemB.gemData.grantedEffect.support and gemA.supportEffect and gemA.supportEffect.isSupporting and gemA.supportEffect.isSupporting[gemB])
 end
 
-function GemSelectClass:AddGemTooltip(gemInstance, includeBuildPlannerNote, output)
+function GemSelectClass:AddGemTooltip(gemInstance, includeBuildPlannerNote)
 	gemTooltip.AddGemTooltip(self.tooltip, self.skillsTab.build, gemInstance, { includeBuildPlannerNote = includeBuildPlannerNote })
-	local build = self.skillsTab.build
-	local mainSkill = build.calcsTab.mainEnv.player.mainSkill
-	-- The calculator previews the main skill, which may belong to another socket group.
-	if not gemInstance.gemData.grantedEffect.support or mainSkill.socketGroup ~= self.skillsTab.displayGroup
-		or not calcLib.canGrantedEffectSupportActiveSkill(gemInstance.gemData.grantedEffect, mainSkill) then
-		return
-	end
-	-- Reuse the cached hover calculation or the sidebar output. Do not recalculate on draw.
-	output = output or build.calcsTab.mainOutput
-	if output.SingleTargetDamageMax then
-		local statSet = mainSkill.activeEffect.statSet.statSet
-		local boss = build.configTab.input.enemyIsBoss or "None"
-		self.tooltip:AddSeparator(10)
-		self.tooltip:AddLine(16, "^7Main skill: "..mainSkill.activeEffect.grantedEffect.name.." ("..statSet.label..")")
-		self.tooltip:AddLine(14, "^8Single enemy: "..(boss == "None" and "normal enemy" or boss.." boss").." (Configuration > Enemy Stats).")
-		self.tooltip:AddLine(16, string.format("^7Single-target Damage (min +1): %.1f", output.SingleTargetDamageMin))
-		self.tooltip:AddLine(16, string.format("^7Single-target Damage (max model): %.1f", output.SingleTargetDamageMax))
-		self.tooltip:AddLine(16, string.format("^7Single-target Hit DPS (min +1): %.1f", output.SingleTargetDPSMin))
-		self.tooltip:AddLine(16, string.format("^7Single-target Hit DPS (max model): %.1f", output.SingleTargetDPSMax))
-		self.tooltip:AddLine(14, string.format("^8Min: one base + one extra hit, capped at available hits (%.2f).", output.SingleTargetMinHits))
-		self.tooltip:AddLine(14, string.format("^8Max model: full overlap of %.2f expected hits; Explosion is pillar-capped.", output.SingleTargetOverlapHits))
-		self.tooltip:AddLine(14, string.format("^8Assumes %.2f extra hits per branch; branch multiplicity and detonation timing are unverified. See Calcs.", output.SingleTargetBranchHits))
-	end
 end
 function GemSelectClass:OnFocusGained()
 	self.EditControl:OnFocusGained()
