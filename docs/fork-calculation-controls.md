@@ -12,6 +12,10 @@ For Earthshatter, Calcs also shows the Earthen Pillar limit and lifetime. Set **
 
 ## Support gems
 
+Under **Skills > Gem Options > Sort gems by DPS**, select **1 target: min +1** or **1 target: max model** to compare fissure supports using the same single-target scenarios shown in Calcs and tooltips. These options apply to Earthshatter and Sunder Wave. The existing Combined DPS, Hit DPS and Full DPS choices retain their usual meanings.
+
+**Kaom's Madness** adds three primary fissures. Both scenario choices include those fissures together with its less Hit damage, less skill speed and less area of effect. In a one-fissure example with no other modifiers, the support changes the minimum model to two hits and the full-overlap model to four hits. Its 20% less Hit damage and 20% less skill speed make those Hit DPS results about 1.28x and 2.56x the original one-hit DPS, respectively. Actual results depend on the selected enemy, the other supports and modifiers, and the Explosion pillar cap. These are overlap scenarios, not a guarantee that every fissure hits the same enemy.
+
 - **Concussive Runes:** select its Runic Shockwave in the supported skill's active-skill list. Damage per trigger and Runic Ward cost come from the game data. Set **Successful Runic Shockwaves per second** to calculate DPS. Count only successful Heavy Stun triggers for which the Ward cost was paid; the default is zero.
 - **Infernal Empowerment:** select its Combust effect and set **Empowered killing blows per second**. Ordinary hits or kills by unempowered attacks do not count. The default is zero.
 - **Combustion:** enable **Combustion buff active?** while its temporary buff is active. Its added Fire damage applies to Attacks.

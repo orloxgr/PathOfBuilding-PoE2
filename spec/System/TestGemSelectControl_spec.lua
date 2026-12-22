@@ -46,6 +46,50 @@ describe("TestGemSelectControl", function()
 		}, control.sortCache.fastCalcOptions)
 	end)
 
+	it("compares Kaom's Madness with the selected fissure overlap scenario without changing the socket group", function()
+		newBuild()
+		build.itemsTab:CreateDisplayItemFromRaw("Rarity: Normal\nWooden Club")
+		build.itemsTab:AddDisplayItem()
+		build.configTab.input.customMods = "Adds 1000 to 1000 Physical Damage"
+		build.configTab.input.enemyArmour = 0
+		build.configTab:BuildModList()
+		build.skillsTab:PasteSocketGroup("Earthshatter 20/0  1")
+		runCallback("OnFrame")
+		build.calcsTab:BuildOutput()
+		runCallback("OnFrame")
+
+		local group = build.skillsTab.displayGroup
+		local originalGem = group.gemList[1]
+		local control = build.skillsTab.gemSlots[2].nameSpec
+		local kaomId = "Default:Metadata/Items/Gems/SkillGemKaomsMadnessSupport"
+		local fieldControl = build.skillsTab.controls.sortGemsByDPSFieldControl
+		for _, scenario in ipairs({
+			{ field = "CombinedDPS", ratio = 0.64, color = "^xFF4422" },
+			{ field = "SingleTargetDPSMin", ratio = 1.28, color = "^x228866" },
+			{ field = "SingleTargetDPSMax", ratio = 2.56, color = "^x228866" },
+		}) do
+			for index, option in ipairs(fieldControl.list) do
+				if option.type == scenario.field then
+					fieldControl:SetSel(index)
+				end
+			end
+			assert.are.equal(scenario.field, build.skillsTab.sortGemsByDPSField)
+			control:UpdateSortCache()
+			assert.is_true(control.sortCache.canSupport[kaomId])
+			control.sortCache.pendingGems = { kaomId }
+			control:BuildList("Kaom")
+			local builder = coroutine.create(function() control:DPSBuilder() end)
+			while coroutine.status(builder) ~= "dead" do
+				local ok, err = coroutine.resume(builder)
+				assert.is_true(ok, err)
+			end
+			assert.are.near(scenario.ratio, control.sortCache.dps[kaomId] / control.sortCache.baseDPS, 0.002)
+			assert.are.equal(scenario.color, control.sortCache.dpsColor[kaomId])
+			assert.are.equal(originalGem, group.gemList[1])
+			assert.are.equal(1, #group.gemList)
+		end
+	end)
+
 	it("keeps the current gem selected when the DPS list is resorted", function()
 		local control = getGemSelect()
 		control:OnFocusGained()

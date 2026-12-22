@@ -52,6 +52,8 @@ local sortGemTypeList = {
 	{ label = "Full DPS", type = "FullDPS" },
 	{ label = "Combined DPS", type = "CombinedDPS" },
 	{ label = "Hit DPS", type = "TotalDPS" },
+	{ label = "1 target: min +1", type = "SingleTargetDPSMin", description = "Earthshatter and Sunder Wave: one base hit plus one additional hit on the same enemy, capped by available expected hits. Includes the support's damage and speed modifiers. Uses Configuration > Enemy Stats." },
+	{ label = "1 target: max model", type = "SingleTargetDPSMax", description = "Earthshatter and Sunder Wave: full fissure overlap on one enemy. Includes the support's damage and speed modifiers. Uses Configuration > Enemy Stats and the configured branch-hit model; Explosion is capped by the pillar limit. This is a hypothetical overlap model, not a verified in-game upper bound." },
 	{ label = "Average Hit", type = "AverageDamage" },
 	{ label = "DoT DPS", type = "TotalDot" },
 	{ label = "Bleed DPS", type = "BleedDPS" },
@@ -117,6 +119,12 @@ function SkillsTabClass:SkillsTab(build)
 	self.controls.sortGemsByDPSFieldControl = new("DropDownControl"):DropDownControl({ "LEFT", self.controls.sortGemsByDPS, "RIGHT" }, { 10, 0, 140, 20 }, sortGemTypeList, function(index, value)
 		self.sortGemsByDPSField = value.type
 	end)
+	self.controls.sortGemsByDPSFieldControl.tooltipFunc = function(tooltip, mode, index, value)
+		tooltip:Clear()
+		if value.description then
+			tooltip:AddLine(16, "^7" .. value.description)
+		end
+	end
 	self.controls.defaultLevel = new("DropDownControl"):DropDownControl({ "TOPLEFT", self.controls.groupList, "BOTTOMLEFT" }, { optionInputsX, optionInputsY + 94, 170, 20 }, defaultGemLevelList, function(index, value)
 		self.defaultGemLevel = value.gemLevel
 	end)
