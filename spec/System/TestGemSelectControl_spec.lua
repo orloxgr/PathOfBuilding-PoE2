@@ -128,6 +128,45 @@ describe("TestGemSelectControl", function()
 		assert.is_true(text:find("Single-target Hit DPS (max model)", 1, true) < text:find("AoE Radius", 1, true))
 		assert.are.equal(originalGem, group.gemList[1])
 		assert.are.equal(1, #group.gemList)
+
+		-- Hovering the equipped support compares it with no support in this socket.
+		group.gemList[2] = { nameSpec = "Kaom's Madness", level = 1, quality = 0, enabled = true, count = 1 }
+		build.skillsTab:ProcessSocketGroup(group)
+		build.buildFlag = true
+		runCallback("OnFrame")
+		build.calcsTab:BuildOutput()
+		runCallback("OnFrame")
+		calcFunc, calcBase = build.calcsTab:GetMiscCalculator()
+		local equippedGem = group.gemList[2]
+		local displayGemList = group.displayGemList
+		local withoutGem, withGem, header = control:CalcTooltipComparison(calcFunc, calcBase, kaomGem, false)
+		assert.are.equal("^7With this support versus without it:", header)
+		assert.are.near(output.SingleTargetDPSMin, withGem.SingleTargetDPSMin, 0.001)
+		assert.are.near(output.SingleTargetDPSMax, withGem.SingleTargetDPSMax, 0.001)
+		assert.are.near(withoutGem.AverageDamage * 1.69, withoutGem.SingleTargetDamageMin, 0.001)
+		assert.is_true(withGem.SingleTargetDPSMax > withoutGem.SingleTargetDPSMax)
+		assert.are.equal(equippedGem, group.gemList[2])
+		assert.is_true(equippedGem.enabled)
+		assert.are.equal(displayGemList, group.displayGemList)
+		control.tooltip:Clear()
+		build:AddStatComparesToTooltip(control.tooltip, withoutGem, withGem, header)
+		local foundMax
+		for _, line in ipairs(control.tooltip.lines) do
+			foundMax = foundMax or line.text and line.text:find(colorCodes.POSITIVE, 1, true) and line.text:find("Single-target Hit DPS (max model)", 1, true)
+		end
+		assert.is_truthy(foundMax)
+		local ok = pcall(function()
+			control:CalcTooltipComparison(function() error("calculation failed") end, calcBase, kaomGem, false)
+		end)
+		assert.is_false(ok)
+		assert.is_true(equippedGem.enabled)
+		assert.are.equal(displayGemList, group.displayGemList)
+		equippedGem.enabled = false
+		local disabledBase, enabledPreview = control:CalcTooltipComparison(calcFunc, withoutGem, kaomGem, false)
+		assert.are.equal(withoutGem, disabledBase)
+		assert.are.near(withGem.SingleTargetDPSMax, enabledPreview.SingleTargetDPSMax, 0.001)
+		assert.is_false(equippedGem.enabled)
+		assert.are.equal(displayGemList, group.displayGemList)
 	end)
 
 	it("keeps the current gem selected when the DPS list is resorted", function()

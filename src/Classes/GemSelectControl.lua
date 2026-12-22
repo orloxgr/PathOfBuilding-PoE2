@@ -101,6 +101,26 @@ function GemSelectClass:CalcOutputWithThisGem(calcFunc, gemData, useFullDPS, fas
 	return output, gemInstance
 end
 
+function GemSelectClass:CalcTooltipComparison(calcFunc, calcBase, gemData, useFullDPS)
+	local group = self.skillsTab.displayGroup
+	local gemInstance = group.gemList[self.index]
+	if gemData.grantedEffect.support and gemInstance and gemInstance.gemData == gemData then
+		-- The equipped support otherwise compares against itself. Show its contribution
+		-- using the real gem level, quality and the rest of the current build instead.
+		local enabled = gemInstance.enabled
+		local displayGemList = group.displayGemList
+		gemInstance.enabled = not enabled
+		local ok, output = pcall(calcFunc, nil, useFullDPS)
+		gemInstance.enabled = enabled
+		group.displayGemList = displayGemList
+		if not ok then
+			error(output)
+		end
+		return enabled and output or calcBase, enabled and calcBase or output, "^7With this support versus without it:"
+	end
+	return calcBase, self:CalcOutputWithThisGem(calcFunc, gemData, useFullDPS), "^7Selecting this gem will give you:"
+end
+
 function GemSelectClass:PopulateGemList()
 	wipeTable(self.gems)
 	local showAll = self.skillsTab.showSupportGemTypes == "ALL"
@@ -586,7 +606,7 @@ function GemSelectClass:Draw(viewPort, noTooltip)
 						self.skillsTab.defaultGemLevel, self.skillsTab.defaultGemQuality, self.skillsTab.defaultCorruptionLevel, self.skillsTab.defaultCorruptionState) then
 					self.tooltip.maxWidth = 500
 					-- No fastCalcOptions here: the tooltip's stat compare shows defensive stats too, so it needs the full (unaccelerated) calc
-					local output = self:CalcOutputWithThisGem(calcFunc, gemData, self.skillsTab.sortGemsByDPSField == "FullDPS")
+					local baseOutput, output, header = self:CalcTooltipComparison(calcFunc, calcBase, gemData, self.skillsTab.sortGemsByDPSField == "FullDPS")
 					local gemInstance = {
 							level = self.skillsTab:ProcessGemLevel(gemData),
 							quality = self.skillsTab.defaultGemQuality or 0,
@@ -604,7 +624,7 @@ function GemSelectClass:Draw(viewPort, noTooltip)
 						}
 					self:AddGemTooltip(gemInstance)
 					self.tooltip:AddSeparator(10)
-					self.skillsTab.build:AddStatComparesToTooltip(self.tooltip, calcBase, output, "^7Selecting this gem will give you:")
+					self.skillsTab.build:AddStatComparesToTooltip(self.tooltip, baseOutput, output, header)
 				end
 				self.tooltip:Draw(x, y + height + 2 + (self.hoverSel - 1) * (height - 4) - scrollBar.offset, width, height - 4, viewPort)
 			end
