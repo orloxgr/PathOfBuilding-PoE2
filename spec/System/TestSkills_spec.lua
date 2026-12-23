@@ -3101,6 +3101,32 @@ describe("TestSkills", function()
 		assert.True(fistOfWarOneMaxDmgEffect < build.calcsTab.calcsOutput.MaxAncestralEmpowermentCombinedDamageEffect)
 		local expectedAverageEffect = 1 + (build.calcsTab.calcsOutput.MaxAncestralEmpowermentCombinedDamageEffect - 1) * build.calcsTab.calcsOutput.AncestralEmpowermentCombinedUptimeRatio / 100
 		assert.are.equals(round(expectedAverageEffect, 4), round(build.calcsTab.calcsOutput.AvgAncestralEmpowermentCombinedDamageEffect, 4))
+
+		-- Breakdown values must reach the weapon pass and change the final damage.
+		local group = build.skillsTab.displayGroup
+		local function calculate(boosted, fist, mode)
+			group.gemList[2].enabled = fist
+			build.configTab.input.customMods = "Adds 1000 to 1000 Physical Damage" .. (boosted and "\nevery second slam skill you use yourself is ancestrally boosted" or "")
+			build.configTab.input.enemyArmour = 0
+			build.configTab.input.warcryMode = mode
+			build.configTab:BuildModList()
+			build.buildFlag = true
+			runCallback("OnFrame")
+			build.calcsTab:BuildOutput()
+			runCallback("OnFrame")
+			return build.calcsTab.mainOutput
+		end
+		local baseline = copyTable(calculate(false, false, "AVERAGE"), true)
+		for _, mode in ipairs({ "AVERAGE", "MAX" }) do
+			for _, sources in ipairs({ { boosted = true }, { fist = true }, { boosted = true, fist = true } }) do
+				local out = calculate(sources.boosted, sources.fist, mode)
+				local moreDamage = sources.fist and 0.6 or 0.3
+				local frequency = math.min((sources.boosted and 0.5 or 0) + (sources.fist and math.min(1 / (out.Speed * 10), 1) or 0), 1)
+				local effect = 1 + moreDamage * (mode == "MAX" and 1 or frequency)
+				assert.are.near(baseline.AverageDamage * effect, out.AverageDamage, 0.001)
+				assert.are.near(baseline.TotalDPS * effect, out.TotalDPS, 0.001)
+			end
+		end
 	end)
 
 	it("calculates effects of parry debuff correctly", function()
